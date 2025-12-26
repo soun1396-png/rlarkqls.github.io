@@ -1,0 +1,112 @@
+/* ================= 설정 ================= */
+const AIRTABLE_BASE_ID = "YOUR_BASE_ID";
+const AIRTABLE_TABLE = "Emotions";
+const AIRTABLE_TOKEN = "YOUR_PERSONAL_ACCESS_TOKEN";
+
+/* 사용자 토큰 (NFC URL) */
+const USER_TOKEN = location.pathname.split("/").pop();
+
+/* 날짜 표시 */
+document.getElementById("today").innerText =
+  new Date().toLocaleDateString("ko-KR", {
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+  });
+
+/* 메뉴 토글 */
+function toggleMenu() {
+  const box = document.getElementById("menuBox");
+  box.style.display = box.style.display === "block" ? "none" : "block";
+}
+
+/* 감정함 이동 (지금은 안내용) */
+function openBox(type) {
+  alert(type === "saved" ? "보관된 감정함" : "지워질 감정함");
+}
+
+/* 이미지 미리보기 */
+document.getElementById("image").addEventListener("change", function (e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = document.getElementById("preview");
+    img.src = reader.result;
+    img.style.display = "block";
+  };
+  reader.readAsDataURL(file);
+});
+
+let tempRecordId = null;
+
+/* 임시 저장 (입력 시) */
+document.getElementById("text").addEventListener(
+  "input",
+  debounce(saveTemporary, 1000)
+);
+
+function debounce(fn, delay) {
+  let timer;
+  return function () {
+    clearTimeout(timer);
+    timer = setTimeout(fn, delay);
+  };
+}
+
+function saveTemporary() {
+  if (tempRecordId) return;
+
+  fetch(`https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${AIRTABLE_TABLE}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${AIRTABLE_TOKEN}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      fields: {
+        user_token: USER_TOKEN,
+        text: document.getElementById("text").value,
+        status: "temporary",
+        created_at: new Date().toISOString()
+      }
+    })
+  })
+    .then(res => res.json())
+    .then(data => {
+      tempRecordId = data.id;
+    });
+}
+
+/* 제출 */
+function submitEmotion(type) {
+  if (!tempRecordId) return;
+
+  const deleteAt =
+    type === "trash"
+      ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+      : null;
+
+  fetch(
+    `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${AIRTABLE_TABLE}/${tempRecordId}`,
+    {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${AIRTABLE_TOKEN}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        fields: {
+          status: type,
+          delete_at: deleteAt
+        }
+      })
+    }
+  ).then(() => {
+    document.getElementById("text").value = "";
+    document.getElementById("preview").style.display = "none";
+    tempRecordId = null;
+    alert("감정이 처리되었습니다.");
+  });
+}

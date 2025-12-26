@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>감정 쓰레기통</title>
+
+  <!-- Pretendard -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@latest/dist/web/static/pretendard.css">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- 상단 -->
+    <div class="top">
+      <div class="date" id="today"></div>
+      <div class="menu" onclick="toggleMenu()">⋯</div>
+    </div>
+
+    <!-- 메뉴 -->
+    <div class="dropdown" id="menuBox">
+      <div onclick="openBox('saved')">보관된 감정함</div>
+      <div onclick="openBox('trash')">지워질 감정함</div>
+    </div>
+
+    <!-- 글쓰기 -->
+    <textarea
+      id="text"
+      placeholder="이곳에 모두 버리고 가세요"
+    ></textarea>
+
+    <!-- 첨부된 이미지 -->
+    <img id="preview" class="preview" />
+
+    <!-- 하단 액션 -->
+    <div class="actions">
+      <label class="photo">
+        📷
+        <input type="file" id="image" accept="image/*">
+      </label>
+      <button class="trash" onclick="submitEmotion('trash')">버리기</button>
+      <button class="save" onclick="submitEmotion('saved')">보관하기</button>
+    </div>
+
+  </div>
+
+  <!-- JS -->
+  <script src="script.js"></script>
+</body>
+</html>
